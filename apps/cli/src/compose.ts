@@ -96,6 +96,7 @@ function buildPostgresService(): string {
 	return [
 		"postgres:",
 		"  image: postgres:18-alpine",
+		"  restart: unless-stopped",
 		"  environment:",
 		"    POSTGRES_USER: postgres",
 		"    POSTGRES_PASSWORD: postgres",
@@ -165,7 +166,14 @@ function buildWebService(options: {
 		lines.push(`  image: elmohq/elmo-web:${options.version}`);
 	}
 
-	lines.push("  env_file:", "    - path: .env", "      required: true", "  ports:", `    - "${options.port}:3000"`);
+	lines.push(
+		"  restart: unless-stopped",
+		"  env_file:",
+		"    - path: .env",
+		"      required: true",
+		"  ports:",
+		`    - "${options.port}:3000"`,
+	);
 
 	if (options.dependsOn.length > 0) {
 		lines.push("  depends_on:");
@@ -198,7 +206,7 @@ function buildWorkerService(options: {
 		lines.push(`  image: elmohq/elmo-worker:${options.version}`);
 	}
 
-	lines.push("  env_file:", "    - path: .env", "      required: true");
+	lines.push("  restart: unless-stopped", "  env_file:", "    - path: .env", "      required: true");
 
 	// The worker drains jobs for 30s on SIGTERM; Compose's 10s default would kill
 	// it mid-evaluation and waste a provider call already paid for.
